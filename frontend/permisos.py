@@ -4,6 +4,7 @@
 #  Nakuy          → Solo mide nivel y flujo, envía señal básica
 #  NakuyAdvanced  → + Válvula (cierra suministro), SIN detección de fugas
 #  NakuySmart     → + Fugas + receptor tiempo real (todas las funciones)
+
 # ══════════════════════════════════════════════════════════════════════════════
 
 PERMISOS: dict[str, dict[str, bool]] = {
