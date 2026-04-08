@@ -1,4 +1,4 @@
-import { FlatList } from 'react-native/Libraries/Lists/FlatList';
+import { FlatList } from 'react-native';
 import { View, Text, ScrollView } from 'react-native';
 import { useGlobalStore } from '../../store/useGlobalStore';
 

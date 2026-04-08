@@ -1,4 +1,4 @@
-import { Stack } from 'expo-router';
+import { Tabs } from 'expo-router';
 
 import { useGlobalStore } from './store/useGlobalStore';
 import { useEffect, useState } from 'react';
@@ -15,6 +15,8 @@ export default function RootLayout() {
 
   useEffect(() => {
     async function prepare() {
+      await new Promise(resolve => setTimeout(() => resolve(undefined), 2000)); // Splash time
+      useGlobalStore.getState().setPantalla('dashboard');
       try {
         // Mantener splash hasta store listo
         if (pantalla !== 'splash') {
@@ -34,5 +36,5 @@ export default function RootLayout() {
 
   if (!isReady) return null;
 
-  return <Stack screenOptions={{ headerShown: false }} />;
+return <Tabs screenOptions={{ headerShown: false }} />;
 }

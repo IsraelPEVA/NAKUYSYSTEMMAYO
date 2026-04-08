@@ -1,5 +1,6 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { persist, createJSONStorage } from 'zustand/middleware';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { API_BASE_URL } from '../constants';
 
 export interface GlobalState {
@@ -16,7 +17,8 @@ export interface GlobalState {
   ultima_act: string;
   usuario: string | null;
   tinaco_actual: number;
-  pantalla: string;
+pantalla: string;
+  setPantalla: (p: string) => void;
   prototipo: 'Nakuy' | 'NakuyAdvanced' | 'NakuySmart';
   modo_real: boolean;
   notif_pendientes: number;
@@ -49,9 +51,12 @@ export const useGlobalStore = create<GlobalState>()(
       ultima_act: '—',
       usuario: null,
       tinaco_actual: 0,
-      pantalla: 'splash',
+pantalla: 'splash',
+
+      setPantalla: (p: string) => set({ pantalla: p }),
       prototipo: 'Nakuy',
-      modo_real: false,
+  modo_real: false,
+  setModoReal: (modo: boolean) => set({ modo_real: modo }),
       notif_pendientes: 0,
 
       setNivel: (nivel, pct, flujo, fuga) => set({ nivel, pct, flujo, fuga, conectado: true }),
@@ -125,7 +130,7 @@ export const useGlobalStore = create<GlobalState>()(
         return (prototipos[get().prototipo as PrototipoKey] as any)?.[funcion as FuncionKey] ?? false;
       },
     }),
-    { name: 'nakuy-global-state' }
+{ name: 'nakuy-global-state', storage: createJSONStorage(() => AsyncStorage) }
   )
 );
 

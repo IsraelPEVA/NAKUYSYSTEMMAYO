@@ -105,11 +105,11 @@ export default function Home() {
   const {
     nivel, pct, flujo, fuga, valvula, conectado,
     fetchNivel, toggleValvula,
-    ultima_act, usuario, pantalla
+    ultima_act, usuario, pantalla, modo_real
   } = useGlobalStore();
 
   useEffect(() => {
-    if (pantalla !== 'splash') {
+if (pantalla !== 'splash' && modo_real) {
       fetchNivel();
       const interval = setInterval(fetchNivel, 3000);
       return () => clearInterval(interval);

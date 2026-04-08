@@ -1,4 +1,4 @@
-import { View, Text } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 import { useGlobalStore } from '../store/useGlobalStore';
 import { useEffect } from 'react';
 
@@ -10,11 +10,11 @@ const GaugePlaceholder = ({ pct, nivel }: { pct: number; nivel: number }) => (
 );
 
 export default function HomeScreen() {
-  const { pct, nivel, flujo, conectado, fetchNivel } = useGlobalStore();
+  const { pct, nivel, flujo, conectado, fetchNivel, modo_real, setModoReal } = useGlobalStore();
 
   useEffect(() => {
-    fetchNivel();
-  }, []);
+    if (modo_real) fetchNivel();
+  }, [modo_real]);
 
   return (
     <View className="flex-1 bg-[#0d0d0d] p-4">
@@ -22,6 +22,15 @@ export default function HomeScreen() {
       <GaugePlaceholder pct={pct} nivel={nivel} />
       <Text className="text-white mt-4 text-center text-lg">Flujo: {flujo.toFixed(1)} lpm</Text>
       <Text className="text-white text-center text-lg">{conectado ? '🟢 Conectado' : '🔴 Desconectado'}</Text>
+      
+      <TouchableOpacity 
+        className="bg-[#00e5ff] p-4 mt-8 rounded-lg"
+        onPress={() => setModoReal(!modo_real)}
+      >
+        <Text className="text-black font-bold text-xl text-center">
+          {modo_real ? 'Modo Simulación' : 'Modo Real'}
+        </Text>
+      </TouchableOpacity>
     </View>
   );
 }
