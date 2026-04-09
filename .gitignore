@@ -1,0 +1,37 @@
+# Entornos virtuales y caché de Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+env/
+.venv/
+
+# Rust (Backend)
+backend/target/
+**/*.rs.bk
+Cargo.lock
+
+# Bases de datos y archivos de datos sensibles
+*.db
+*.sqlite
+*.sqlite3
+backend/nakuy.db
+frontend/usuarios.json
+
+# Variables de entorno y secretos
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.secrets/
+
+# IDE y editores
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Archivos de logs
+*.log
