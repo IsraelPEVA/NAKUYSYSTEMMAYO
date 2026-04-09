@@ -24,7 +24,9 @@ export default function AjustesScreen() {
 
       <View className="bg-[#1a1a1a] p-4 rounded-lg mb-4">
         <Text className="text-white font-bold mb-2">Usuario: {usuario}</Text>
-        <Text className="text-gray-400 mb-4">Prototipo: {prototipo} {PROTOTYPES[prototipo].emoji}</Text>
+        <Text className="text-gray-400 mb-4">
+          Prototipo: {PROTOTYPES[prototipo as keyof typeof PROTOTYPES] ? prototipo : 'Nakuy Core'} {PROTOTYPES[prototipo as keyof typeof PROTOTYPES]?.emoji || '💧'}
+        </Text>
         
         {puede('cerrar_suministro') && (
           <TouchableOpacity 
@@ -40,9 +42,13 @@ export default function AjustesScreen() {
 
         <View className="flex-row items-center justify-between">
           <Text className="text-white">Modo Demo</Text>
-// @ts-ignore
-          <Switch value={modoDemo} onValueChange={setModoDemo} />
-
+          <Switch 
+            value={modoDemo} 
+            onValueChange={(v) => {
+              setModoDemo(v);
+              useGlobalStore.getState().setModoReal(!v);
+            }} 
+          />
         </View>
       </View>
 

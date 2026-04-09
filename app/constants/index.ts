@@ -1,8 +1,8 @@
-export const API_BASE_URL = 'http://192.168.1.254:8080/api';
+export const API_BASE_URL = 'http://192.168.1.66:8080/api';
 export const TIMEOUT = 5 * 1000;
 
 export const PROTOTYPES = {
-  'Nakuy': {
+  'Nakuy Core': {
     medir_nivel: true,
     medir_flujo: true,
     enviar_señal: true,
@@ -46,6 +46,6 @@ export const PROTOTYPES = {
   },
 } as const;
 
-export const puede = (prototipo: keyof typeof PROTOTYPES, funcion: keyof typeof PROTOTYPES['Nakuy']): boolean => {
+export const puede = (prototipo: keyof typeof PROTOTYPES, funcion: keyof typeof PROTOTYPES['Nakuy Core']): boolean => {
   return (PROTOTYPES[prototipo][funcion] as boolean) ?? false;
 };

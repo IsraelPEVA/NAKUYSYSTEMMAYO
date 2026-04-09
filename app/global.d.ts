@@ -1,5 +1,7 @@
 /// <reference types="nativewind/types" />
 
+import 'react-native';
+
 declare module 'react-native' {
   interface ViewProps {
     className?: string;
@@ -13,13 +15,4 @@ declare module 'react-native' {
   interface ScrollViewProps {
     className?: string;
   }
-
-  export class Switch extends React.Component<SwitchProps> {}
-  interface SwitchProps {
-    value?: boolean;
-    onValueChange?: (value: boolean) => void;
-    disabled?: boolean;
-    // add other props as needed
-  }
 }
-

@@ -1,32 +1,67 @@
-import { FlatList } from 'react-native';
-import { View, Text, ScrollView } from 'react-native';
+import { FlatList, View, Text, ScrollView } from 'react-native';
 import { useGlobalStore } from '../../store/useGlobalStore';
+import { useEffect } from 'react';
+import { Ionicons } from '@expo/vector-icons';
+import { GlassCard } from '../../components/GlassCard';
 
 export default function HistorialScreen() {
-  const { historial, fetchNivel, consumo_hoy, consumo_semana } = useGlobalStore();
+  const { historial, fetchHistorial, fetchPrediccion, consumo_hoy, consumo_semana } = useGlobalStore();
+
+  useEffect(() => {
+    fetchHistorial();
+    fetchPrediccion();
+  }, []);
 
   return (
-    <View className="flex-1 bg-[#0d0d0d] p-4">
-      <Text className="text-white text-2xl font-bold mb-6 text-center">Historial</Text>
+    <View className="flex-1 bg-fondo p-4">
+      <Text className="text-white text-3xl font-bold mb-6 mt-4">Historial</Text>
       
-      <View className="bg-[#1a1a1a] p-4 rounded-lg mb-6">
-        <Text className="text-[#00e5ff] font-bold text-lg mb-2">Consumo</Text>
-        <Text className="text-white text-lg">Hoy: {consumo_hoy.toFixed(1)}L</Text>
-        <Text className="text-white text-lg">Semana: {consumo_semana.toFixed(1)}L</Text>
+      <View className="flex-row gap-4 mb-6">
+        <GlassCard className="flex-1">
+          <Text className="text-gray-400 text-xs uppercase font-bold">Consumo Hoy</Text>
+          <View className="flex-row items-baseline mt-1">
+            <Text className="text-primary text-2xl font-bold">{consumo_hoy.toFixed(1)}</Text>
+            <Text className="text-gray-500 text-xs ml-1">Litros</Text>
+          </View>
+        </GlassCard>
+        
+        <GlassCard className="flex-1">
+          <Text className="text-gray-400 text-xs uppercase font-bold">Semana</Text>
+          <View className="flex-row items-baseline mt-1">
+            <Text className="text-white text-2xl font-bold">{consumo_semana.toFixed(1)}</Text>
+            <Text className="text-gray-500 text-xs ml-1">Litros</Text>
+          </View>
+        </GlassCard>
       </View>
 
+      <Text className="text-gray-400 font-bold mb-2 ml-1">LÍNEA DE TIEMPO</Text>
+
       <FlatList
-        data={historial.slice(0, 50)} // Últimos 50
+        data={historial.slice(0, 50)}
         keyExtractor={(_, i) => i.toString()}
-        renderItem={({ item, index }) => (
-          <View className="bg-[#1a1a1a] p-4 mb-2 rounded-lg">
-            <Text className="text-white font-bold">
-              {item.timestamp.slice(11, 16)} - {item.nivel.toFixed(1)}L ({item.flujo.toFixed(1)} lpm)
-            </Text>
-          </View>
+        // @ts-ignore
+        showsVerticalScrollIndicator={false}
+        renderItem={({ item }) => (
+          <GlassCard className="flex-row items-center justify-between py-3">
+            <View className="flex-row items-center">
+              <View className="bg-primary/20 p-2 rounded-full mr-3">
+                <Ionicons name="water" size={16} color="#00e5ff" />
+              </View>
+              <View>
+                <Text className="text-white font-bold">{item.nivel.toFixed(1)} L</Text>
+                <Text className="text-gray-500 text-xs">{item.timestamp.slice(11, 16)}</Text>
+              </View>
+            </View>
+            <View className="items-end">
+              <Text className="text-secondary font-bold">{item.flujo.toFixed(1)} lpm</Text>
+              <Text className="text-gray-500 text-[10px]">FLUJO</Text>
+            </View>
+          </GlassCard>
         )}
         ListEmptyComponent={
-          <Text className="text-gray-500 text-center mt-8">No hay datos de historial</Text>
+          <View className="items-center justify-center mt-10">
+            <Text className="text-gray-600">No hay registros disponibles</Text>
+          </View>
         }
       />
     </View>

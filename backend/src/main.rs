@@ -47,7 +47,9 @@ async fn main() {
         .nest("/api/mediciones", routes::mediciones::routes())
         .nest("/api/valvula",    routes::valvula::routes())
         .nest("/api/alertas",    routes::alertas::routes())
-        .route("/api/dispositivo", post(routes::dispositivo::recibir_datos))
+        .nest("/api/dispositivo", routes::dispositivo::routes())
+        .nest("/api/auth",       routes::auth::routes())
+        .nest("/api/acciones",   routes::acciones::routes())
         .route("/api/nivel",       get(routes::mediciones::nivel_actual))
         .route("/api/simular",     post(routes::mediciones::simular_dato))
         // ── Rutas IA ──────────────────────────────────────────────────────

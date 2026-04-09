@@ -6,6 +6,7 @@ use chrono::Utc;
 use crate::state::AppState;
 use crate::services::deteccion_fugas::detectar_fuga;
 
+
 #[derive(Deserialize)]
 pub struct SensorData {
     pub nivel: f32,
@@ -17,7 +18,21 @@ pub struct SensorData {
 #[derive(Serialize)]
 pub struct ApiResponse {
     pub status: String,
-    pub fuga_detectada: bool,
+    pub fuga_detectada: Option<bool>,
+    pub mensaje: Option<String>,
+}
+
+#[derive(Deserialize)]
+pub struct ConfigDevice {
+    pub nombre: Option<String>,
+    pub capacidad_litros: Option<f32>,
+    pub prototipo: Option<String>,
+}
+
+pub fn routes() -> Router<Arc<AppState>> {
+    Router::new()
+        .route("/", post(recibir_datos))
+        .route("/:id", axum::routing::patch(actualizar_config))
 }
 
 pub async fn recibir_datos(
@@ -57,6 +72,33 @@ pub async fn recibir_datos(
 
     Json(ApiResponse {
         status: "ok".into(),
-        fuga_detectada: fuga,
+        fuga_detectada: Some(fuga),
+        mensaje: None,
+    })
+}
+
+pub async fn actualizar_config(
+    Path(id): Path<i32>,
+    State(state): State<Arc<AppState>>,
+    Json(cfg): Json<ConfigDevice>,
+) -> Json<ApiResponse> {
+    
+    let mut query = String::from("UPDATE dispositivos SET ");
+    let mut paramsCount = 0;
+
+    if let Some(n) = cfg.nombre {
+         let _ = sqlx::query!("UPDATE dispositivos SET nombre = ? WHERE id = ?", n, id).execute(&state.db).await;
+    }
+    if let Some(c) = cfg.capacidad_litros {
+         let _ = sqlx::query!("UPDATE dispositivos SET capacidad_litros = ? WHERE id = ?", c, id).execute(&state.db).await;
+    }
+    if let Some(p) = cfg.prototipo {
+         let _ = sqlx::query!("UPDATE dispositivos SET prototipo = ? WHERE id = ?", p, id).execute(&state.db).await;
+    }
+
+    Json(ApiResponse {
+        status: "ok".into(),
+        fuga_detectada: None,
+        mensaje: Some("Configuración actualizada".into()),
     })
 }

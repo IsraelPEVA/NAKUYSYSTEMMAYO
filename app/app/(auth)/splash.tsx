@@ -1,30 +1,22 @@
-import { View, Text } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useGlobalStore } from '../../store/useGlobalStore';
 import { useEffect } from 'react';
 
 export default function SplashScreen() {
   const router = useRouter();
-  const setUsuario = useGlobalStore((state) => state.setUsuario);
-
-  useEffect(() => {
-      const timer = setTimeout(() => {
-        // Check if user logged (simulado por ahora)
-        const user = 'aram1905'; 
-        if (user) {
-          setUsuario(user);
-          router.replace('/prototipo');
-        } else {
-          router.replace('/login');
-        }
-      }, 2000);
-    return () => clearTimeout(timer);
-  }, []);
 
   return (
     <View className="flex-1 bg-[#0d0d0d] justify-center items-center">
       <Text className="text-4xl font-bold text-[#00e5ff] mb-4">NakuySystem</Text>
-      <Text className="text-xl text-white">Cargando...</Text>
+      <Text className="text-xl text-white mb-12">Sistema inteligente de monitoreo de agua</Text>
+      
+      <TouchableOpacity 
+        onPress={() => router.replace('/bienvenida')}
+        className="bg-[#00e5ff] px-10 py-4 rounded-full shadow-[0_6px_30px_rgba(0,229,255,0.6)] flex-row items-center"
+      >
+        <Text className="text-[#0d0d0d] font-bold text-lg mr-2">💧 Entrar</Text>
+      </TouchableOpacity>
     </View>
   );
 }

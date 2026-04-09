@@ -6,10 +6,12 @@ module.exports = {
     extend: {
       colors: {
         fondo: '#0d0d0d',
-        azul: '#29b6f6',
+        surface: '#1a1a1a',
+        primary: '#00e5ff',
+        secondary: '#3730a3',
         verde: '#00e676',
         rojo: '#ff3d57',
-        // Add more from theme.py
+        card: 'rgba(26, 26, 26, 0.8)',
       },
     },
   },

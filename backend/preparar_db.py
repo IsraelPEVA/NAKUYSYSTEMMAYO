@@ -14,7 +14,8 @@ CREATE TABLE IF NOT EXISTS dispositivos (
     id INTEGER PRIMARY KEY,
     tipo TEXT NOT NULL,
     nombre TEXT,
-    capacidad_litros REAL
+    capacidad_litros REAL,
+    prototipo TEXT DEFAULT 'Nakuy'
 );
 
 CREATE TABLE IF NOT EXISTS mediciones (
@@ -64,9 +65,19 @@ CREATE TABLE IF NOT EXISTS predicciones (
     FOREIGN KEY(dispositivo_id) REFERENCES dispositivos(id)
 );
 
+CREATE TABLE IF NOT EXISTS historial_acciones (
+    id TEXT PRIMARY KEY,
+    dispositivo_id INTEGER NOT NULL DEFAULT 1,
+    usuario TEXT NOT NULL,
+    accion TEXT NOT NULL,
+    icono TEXT DEFAULT 'flash',
+    timestamp TEXT NOT NULL,
+    FOREIGN KEY(dispositivo_id) REFERENCES dispositivos(id)
+);
+
 INSERT OR IGNORE INTO config (clave, valor) VALUES ('valvula_abierta', '0');
-INSERT OR IGNORE INTO dispositivos (id, tipo, nombre, capacidad_litros)
-    VALUES (1, 'tinaco', 'Tinaco Principal', 1000);
+INSERT OR IGNORE INTO dispositivos (id, tipo, nombre, capacidad_litros, prototipo)
+    VALUES (1, 'tinaco', 'Tinaco Principal', 1000, 'Nakuy');
 """
 
 con = sqlite3.connect(DB)
