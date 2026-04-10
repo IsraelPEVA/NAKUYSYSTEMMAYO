@@ -1,88 +1,135 @@
 #!/usr/bin/env python3
 """
-preparar_db.py — Crea nakuy.db con todas las tablas ANTES de ejecutar cargo build.
-Esto soluciona el error "unable to open database file" de sqlx en tiempo de compilación.
-Ejecutar UNA SOLA VEZ antes del primer cargo build:
+preparar_db.py — Crea la base de datos MySQL 'nakuy' con todas las tablas.
+Esto soluciona el error en tiempo de compilación de sqlx.
+Ejecutar:
     python preparar_db.py
 """
-import sqlite3, os
+import mysql.connector
+import sys
 
-DB = "nakuy.db"
+# Configuración de conexión (Ajusta según tu entorno si es necesario)
+DB_CONFIG = {
+    "host": "localhost",
+    "user": "root",
+    "password": "mysql"
+}
+DB_NAME = "nakuy"
 
-sql = """
-CREATE TABLE IF NOT EXISTS dispositivos (
-    id INTEGER PRIMARY KEY,
-    tipo TEXT NOT NULL,
-    nombre TEXT,
-    capacidad_litros REAL,
-    prototipo TEXT DEFAULT 'Nakuy'
-);
+sql_commands = [
+    """
+    CREATE TABLE IF NOT EXISTS dispositivos (
+        id INT PRIMARY KEY AUTO_INCREMENT,
+        tipo VARCHAR(50) NOT NULL,
+        nombre VARCHAR(100),
+        capacidad_litros DOUBLE,
+        prototipo VARCHAR(50) DEFAULT 'Nakuy'
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS mediciones (
+        id INT PRIMARY KEY AUTO_INCREMENT,
+        dispositivo_id INT,
+        timestamp VARCHAR(50),
+        nivel_litros DOUBLE,
+        temperatura_c DOUBLE,
+        flujo_lpm DOUBLE,
+        CONSTRAINT fk_dispositivo_med FOREIGN KEY(dispositivo_id) REFERENCES dispositivos(id)
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS alertas (
+        id INT PRIMARY KEY AUTO_INCREMENT,
+        dispositivo_id INT,
+        tipo VARCHAR(50),
+        mensaje TEXT,
+        timestamp VARCHAR(50),
+        CONSTRAINT fk_dispositivo_ale FOREIGN KEY(dispositivo_id) REFERENCES dispositivos(id)
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS config (
+        clave VARCHAR(100) PRIMARY KEY,
+        valor TEXT
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS usuarios (
+        id INT PRIMARY KEY AUTO_INCREMENT,
+        nombre VARCHAR(100) NOT NULL,
+        email VARCHAR(150) UNIQUE,
+        password_hash VARCHAR(255),
+        created_at VARCHAR(50)
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS predicciones (
+        id INT PRIMARY KEY AUTO_INCREMENT,
+        dispositivo_id INT NOT NULL DEFAULT 1,
+        timestamp VARCHAR(50) NOT NULL,
+        dias_agua DOUBLE NOT NULL DEFAULT 0,
+        consumo_dia DOUBLE NOT NULL DEFAULT 0,
+        nivel_actual DOUBLE NOT NULL DEFAULT 0,
+        tendencia VARCHAR(50) NOT NULL DEFAULT 'sin_datos',
+        anomalia VARCHAR(255) NOT NULL DEFAULT 'ninguna',
+        confianza DOUBLE NOT NULL DEFAULT 0,
+        lecturas_usadas INT NOT NULL DEFAULT 0,
+        modelo_version VARCHAR(50) NOT NULL DEFAULT 'lineal_v1',
+        CONSTRAINT fk_dispositivo_pre FOREIGN KEY(dispositivo_id) REFERENCES dispositivos(id)
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS historial_acciones (
+        id VARCHAR(100) PRIMARY KEY,
+        dispositivo_id INT NOT NULL DEFAULT 1,
+        usuario VARCHAR(100) NOT NULL,
+        accion VARCHAR(100) NOT NULL,
+        icono VARCHAR(50) DEFAULT 'flash',
+        timestamp VARCHAR(50) NOT NULL,
+        CONSTRAINT fk_dispositivo_his FOREIGN KEY(dispositivo_id) REFERENCES dispositivos(id)
+    )
+    """,
+    "INSERT IGNORE INTO config (clave, valor) VALUES ('valvula_abierta', '0')",
+    "INSERT IGNORE INTO dispositivos (id, tipo, nombre, capacidad_litros, prototipo) VALUES (1, 'tinaco', 'Tinaco Principal', 1000, 'Nakuy')"
+]
 
-CREATE TABLE IF NOT EXISTS mediciones (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    dispositivo_id INTEGER,
-    timestamp TEXT,
-    nivel_litros REAL,
-    temperatura_c REAL,
-    flujo_lpm REAL,
-    FOREIGN KEY(dispositivo_id) REFERENCES dispositivos(id)
-);
+def main():
+    try:
+        # 1. Crear la base de datos si no existe
+        conn = mysql.connector.connect(**DB_CONFIG)
+        cursor = conn.cursor()
+        cursor.execute(f"CREATE DATABASE IF NOT EXISTS {DB_NAME}")
+        cursor.close()
+        conn.close()
+        print(f"[OK] Base de datos '{DB_NAME}' asegurada.")
 
-CREATE TABLE IF NOT EXISTS alertas (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    dispositivo_id INTEGER,
-    tipo TEXT,
-    mensaje TEXT,
-    timestamp TEXT,
-    FOREIGN KEY(dispositivo_id) REFERENCES dispositivos(id)
-);
+        # 2. Crear las tablas
+        DB_CONFIG["database"] = DB_NAME
+        conn = mysql.connector.connect(**DB_CONFIG)
+        cursor = conn.cursor()
+        
+        for command in sql_commands:
+            try:
+                cursor.execute(command)
+                print(f"[OK] Comando ejecutado: {command.strip()[:50]}...")
+            except mysql.connector.Error as err:
+                print(f"[ERROR] En comando: {err}")
+        
+        # Asegurar columna prototipo si la tabla ya existía
+        try:
+            cursor.execute("ALTER TABLE dispositivos ADD COLUMN prototipo VARCHAR(50) DEFAULT 'Nakuy'")
+            print("[OK] Columna 'prototipo' asegurada.")
+        except:
+            pass # Ya existe
+            
+        conn.commit()
+        cursor.close()
+        conn.close()
+        print(f"\n[INFO] MySQL listo. Ahora puedes compilar el backend de Rust.")
 
-CREATE TABLE IF NOT EXISTS config (
-    clave TEXT PRIMARY KEY,
-    valor TEXT
-);
+    except mysql.connector.Error as err:
+        print(f"❌ Error conectando a MySQL: {err}")
+        sys.exit(1)
 
-CREATE TABLE IF NOT EXISTS usuarios (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    nombre TEXT NOT NULL,
-    email TEXT UNIQUE,
-    password_hash TEXT,
-    created_at TEXT
-);
-
-CREATE TABLE IF NOT EXISTS predicciones (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    dispositivo_id INTEGER NOT NULL DEFAULT 1,
-    timestamp TEXT NOT NULL,
-    dias_agua REAL NOT NULL DEFAULT 0,
-    consumo_dia REAL NOT NULL DEFAULT 0,
-    nivel_actual REAL NOT NULL DEFAULT 0,
-    tendencia TEXT NOT NULL DEFAULT 'sin_datos',
-    anomalia TEXT NOT NULL DEFAULT 'ninguna',
-    confianza REAL NOT NULL DEFAULT 0,
-    lecturas_usadas INTEGER NOT NULL DEFAULT 0,
-    modelo_version TEXT NOT NULL DEFAULT 'lineal_v1',
-    FOREIGN KEY(dispositivo_id) REFERENCES dispositivos(id)
-);
-
-CREATE TABLE IF NOT EXISTS historial_acciones (
-    id TEXT PRIMARY KEY,
-    dispositivo_id INTEGER NOT NULL DEFAULT 1,
-    usuario TEXT NOT NULL,
-    accion TEXT NOT NULL,
-    icono TEXT DEFAULT 'flash',
-    timestamp TEXT NOT NULL,
-    FOREIGN KEY(dispositivo_id) REFERENCES dispositivos(id)
-);
-
-INSERT OR IGNORE INTO config (clave, valor) VALUES ('valvula_abierta', '0');
-INSERT OR IGNORE INTO dispositivos (id, tipo, nombre, capacidad_litros, prototipo)
-    VALUES (1, 'tinaco', 'Tinaco Principal', 1000, 'Nakuy');
-"""
-
-con = sqlite3.connect(DB)
-con.executescript(sql)
-con.commit()
-con.close()
-print(f"✅ {DB} creada con todas las tablas")
-print("   Ahora puedes ejecutar: cargo build --release")
+if __name__ == "__main__":
+    main()

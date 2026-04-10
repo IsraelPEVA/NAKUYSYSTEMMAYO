@@ -7,6 +7,7 @@ use std::sync::Arc;
 use serde::{Deserialize, Serialize};
 use bcrypt::{hash, verify, DEFAULT_COST};
 use crate::state::AppState;
+use crate::utils::auth::generar_token;
 
 pub fn routes() -> Router<Arc<AppState>> {
     Router::new()
@@ -24,6 +25,7 @@ pub struct AuthPayload {
 pub struct AuthResponse {
     pub status: String,
     pub usuario: Option<String>,
+    pub token: Option<String>,
     pub mensaje: String,
 }
 
@@ -34,10 +36,11 @@ pub async fn registrar_usuario(
     let hashed = match hash(&payload.pass, DEFAULT_COST) {
         Ok(h) => h,
         Err(_) => return Json(AuthResponse { 
-            status: "error".into(), usuario: None, mensaje: "Error al cifrar contraseña".into() 
+            status: "error".into(), usuario: None, token: None, mensaje: "Error al cifrar contraseña".into() 
         }),
     };
 
+    // Usamos el query! de sqlx que verificará contra la DB real
     let res = sqlx::query!(
         "INSERT INTO usuarios (nombre, password_hash, created_at) VALUES (?, ?, ?)",
         payload.nombre, hashed, chrono::Utc::now().to_rfc3339()
@@ -49,11 +52,13 @@ pub async fn registrar_usuario(
         Ok(_) => Json(AuthResponse {
             status: "ok".into(),
             usuario: Some(payload.nombre),
+            token: None,
             mensaje: "Usuario registrado con éxito".into(),
         }),
         Err(e) => Json(AuthResponse {
             status: "error".into(),
             usuario: None,
+            token: None,
             mensaje: format!("Error al registrar: {}", e),
         }),
     }
@@ -72,11 +77,16 @@ pub async fn login_usuario(
     .unwrap_or(None);
 
     if let Some(u) = row {
-        let ok = verify(&payload.pass, &u.password_hash.unwrap_or_default()).unwrap_or(false);
+        // En MySQL, password_hash puede venir como Option o String dependiendo del driver
+        let pass_hash = u.password_hash.clone().unwrap_or_default();
+        let ok = verify(&payload.pass, &pass_hash).unwrap_or(false);
+        
         if ok {
+            let token = generar_token(&u.nombre);
             return Json(AuthResponse {
                 status: "ok".into(),
                 usuario: Some(u.nombre),
+                token: Some(token),
                 mensaje: "Login exitoso".into(),
             });
         }
@@ -85,6 +95,7 @@ pub async fn login_usuario(
     Json(AuthResponse {
         status: "error".into(),
         usuario: None,
+        token: None,
         mensaje: "Credenciales inválidas".into(),
     })
 }

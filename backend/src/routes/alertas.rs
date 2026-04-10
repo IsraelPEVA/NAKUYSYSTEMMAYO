@@ -15,8 +15,8 @@ pub fn routes() -> Router<Arc<AppState>> {
 
 #[derive(Serialize)]
 pub struct Alerta {
-    pub id: i64,
-    pub dispositivo_id: i64,
+    pub id: i32,
+    pub dispositivo_id: i32,
     pub tipo: String,
     pub mensaje: String,
     pub timestamp: String,

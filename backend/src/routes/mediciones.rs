@@ -110,7 +110,7 @@ pub async fn simular_dato(
 
     // Asegurar que existe el dispositivo 1
     let _ = sqlx::query!(
-        "INSERT OR IGNORE INTO dispositivos (id, tipo, nombre, capacidad_litros) VALUES (1, 'tinaco', 'Tinaco Principal', 1000)"
+        "INSERT IGNORE INTO dispositivos (id, tipo, nombre, capacidad_litros) VALUES (1, 'tinaco', 'Tinaco Principal', 1000)"
     )
     .execute(&state.db)
     .await;

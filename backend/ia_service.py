@@ -4,7 +4,8 @@
 # Corre en el puerto 8081 junto al backend Rust (puerto 8080)
 # No requiere internet — todo es local en el Orange Pi / laptop
 # ══════════════════════════════════════════════════════════════════════════════
-import sqlite3
+import mysql.connector
+from urllib.parse import urlparse
 import os
 import logging
 from datetime import datetime
@@ -20,7 +21,7 @@ except ImportError:
     pass  # usamos la implementación manual abajo
 
 # ── Configuración (ajustable con variables de entorno) ─────────────────────────
-DB_PATH  = os.environ.get("NAKUY_DB",       "nakuy.db")
+DATABASE_URL = os.environ.get("DATABASE_URL", "mysql://root:mysql@localhost/nakuy")
 HOST     = os.environ.get("IA_HOST",        "127.0.0.1")
 PORT     = int(os.environ.get("IA_PORT",    "8081"))
 MAX_LECT = int(os.environ.get("IA_MAX_LECTURAS", "100"))
@@ -34,6 +35,23 @@ logging.basicConfig(
 log = logging.getLogger("nakuy_ia")
 
 app = Flask(__name__)
+
+# ── Utilidad para conectar a MySQL ───────────────────────────────────────────
+def get_db_connection():
+    result = urlparse(DATABASE_URL)
+    username = result.username
+    password = result.password
+    database = result.path[1:]
+    hostname = result.hostname
+    port = result.port or 3306
+    
+    return mysql.connector.connect(
+        host=hostname,
+        user=username,
+        password=password,
+        database=database,
+        port=port
+    )
 
 # ── Regresión lineal manual (cuando sklearn no está) ───────────────────────────
 def _regresion_manual(xs, ys):
@@ -52,35 +70,32 @@ def _regresion_manual(xs, ys):
 
 # ── Lectura de la DB ───────────────────────────────────────────────────────────
 def leer_mediciones(dispositivo_id=1, limite=MAX_LECT):
-    if not os.path.exists(DB_PATH):
-        log.warning(f"DB no encontrada en: {DB_PATH}")
-        return []
     try:
-        con = sqlite3.connect(DB_PATH, timeout=5)
-        con.row_factory = sqlite3.Row
-        cur = con.execute(
+        con = get_db_connection()
+        cur = con.cursor(dictionary=True)
+        cur.execute(
             "SELECT nivel_litros, flujo_lpm, temperatura_c, timestamp "
-            "FROM mediciones WHERE dispositivo_id = ? "
-            "ORDER BY id DESC LIMIT ?",
+            "FROM mediciones WHERE dispositivo_id = %s "
+            "ORDER BY id DESC LIMIT %s",
             (dispositivo_id, limite)
         )
-        rows = [dict(r) for r in cur.fetchall()]
+        rows = cur.fetchall()
+        cur.close()
         con.close()
         return list(reversed(rows))  # cronológico: antiguo → reciente
     except Exception as ex:
-        log.error(f"Error leyendo DB: {ex}")
+        log.error(f"Error leyendo MySQL: {ex}")
         return []
 
 def guardar_prediccion(datos, dispositivo_id=1):
-    if not os.path.exists(DB_PATH):
-        return
     try:
-        con = sqlite3.connect(DB_PATH, timeout=5)
-        con.execute(
+        con = get_db_connection()
+        cur = con.cursor()
+        cur.execute(
             "INSERT INTO predicciones "
             "(dispositivo_id, timestamp, dias_agua, consumo_dia, nivel_actual, "
             "tendencia, anomalia, confianza, lecturas_usadas, modelo_version) "
-            "VALUES (?,?,?,?,?,?,?,?,?,?)",
+            "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",
             (
                 dispositivo_id,
                 datetime.now().isoformat(),
@@ -95,9 +110,10 @@ def guardar_prediccion(datos, dispositivo_id=1):
             )
         )
         con.commit()
+        cur.close()
         con.close()
     except Exception as ex:
-        log.warning(f"No se pudo guardar predicción: {ex}")
+        log.warning(f"No se pudo guardar predicción en MySQL: {ex}")
 
 # ── Motor de predicción ────────────────────────────────────────────────────────
 def calcular_prediccion(dispositivo_id=1):
@@ -205,12 +221,18 @@ def ruta_prediccion_id(dispositivo_id):
 
 @app.route("/salud", methods=["GET"])
 def ruta_salud():
-    db_ok = os.path.exists(DB_PATH)
+    db_ok = True
+    try:
+        con = get_db_connection()
+        con.close()
+    except Exception as e:
+        log.error(f"Error de conexión en salud: {e}")
+        db_ok = False
+        
     rows  = leer_mediciones(limite=1)
     return jsonify({
         "estado":        "activo",
-        "db_encontrada": db_ok,
-        "db_path":       DB_PATH,
+        "mysql_conectado": db_ok,
         "tiene_datos":   len(rows) > 0,
         "sklearn":       SKLEARN_OK,
         "timestamp":     datetime.now().isoformat(),
@@ -220,8 +242,6 @@ def ruta_salud():
 if __name__ == "__main__":
     lib = "sklearn ✅" if SKLEARN_OK else "sklearn ❌ (usando regresión manual)"
     log.info(f"🧠 NakuySystem IA Service → http://{HOST}:{PORT}")
-    log.info(f"   DB     : {DB_PATH}")
-    log.info(f"   Modelo : {lib}")
-    if not os.path.exists(DB_PATH):
-        log.warning("DB no encontrada — el servicio espera a que Rust la cree")
+    log.info(f"   DB         : MySQL (vía DATABASE_URL)")
+    log.info(f"   Modelo     : {lib}")
     app.run(host=HOST, port=PORT, debug=False)

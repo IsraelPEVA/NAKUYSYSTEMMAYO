@@ -8,7 +8,7 @@ impl Config {
     pub fn from_env() -> Self {
         Self {
             database_url: env::var("DATABASE_URL")
-                .unwrap_or("sqlite:tinacos.db".to_string()),
+                .unwrap_or("mysql://root:mysql@localhost/nakuy".to_string()),
         }
     }
 }

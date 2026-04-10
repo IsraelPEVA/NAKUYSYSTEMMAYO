@@ -59,7 +59,7 @@ pub async fn control_valvula(
 
     let _ = sqlx::query!(
         "INSERT INTO config (clave, valor) VALUES ('valvula_abierta', ?)
-         ON CONFLICT(clave) DO UPDATE SET valor = excluded.valor",
+         ON DUPLICATE KEY UPDATE valor = VALUES(valor)",
         nuevo
     )
     .execute(&state.db)
@@ -79,7 +79,7 @@ pub async fn abrir_valvula(
 ) -> Json<EstadoValvula> {
     let _ = sqlx::query!(
         "INSERT INTO config (clave, valor) VALUES ('valvula_abierta', '1')
-         ON CONFLICT(clave) DO UPDATE SET valor = '1'"
+         ON DUPLICATE KEY UPDATE valor = '1'"
     )
     .execute(&state.db)
     .await;
@@ -93,7 +93,7 @@ pub async fn cerrar_valvula(
 ) -> Json<EstadoValvula> {
     let _ = sqlx::query!(
         "INSERT INTO config (clave, valor) VALUES ('valvula_abierta', '0')
-         ON CONFLICT(clave) DO UPDATE SET valor = '0'"
+         ON DUPLICATE KEY UPDATE valor = '0'"
     )
     .execute(&state.db)
     .await;
