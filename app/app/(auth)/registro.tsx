@@ -14,7 +14,7 @@ export default function RegistroScreen() {
   const { setUsuario, pushNotif } = useGlobalStore();
   const router = useRouter();
 
-  const handleRegistro = () => {
+  const handleRegistro = async () => {
     if (!user || !pass || !confirmPass) {
       setError('Completa todos los campos');
       return;
@@ -28,10 +28,24 @@ export default function RegistroScreen() {
       return;
     }
 
-    // Registro exitoso (simulado)
-    setUsuario(user);
-    pushNotif("Bienvenido", `Cuenta creada para ${user}`, "info");
-    router.replace('/prototipo');
+    try {
+      const { API_BASE_URL } = require('../../constants');
+      const res = await fetch(`${API_BASE_URL}/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nombre: user, pass }),
+      });
+      const data = await res.json();
+      
+      if (data.status === 'ok') {
+        pushNotif("Bienvenido", `Cuenta creada para ${user}. Inicia sesión ahora.`, "info");
+        router.replace('/login');
+      } else {
+        setError(data.mensaje || 'Error al registrar');
+      }
+    } catch (e) {
+      setError('No se pudo conectar al servidor');
+    }
   };
 
   return (

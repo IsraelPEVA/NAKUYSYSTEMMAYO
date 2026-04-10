@@ -16,6 +16,8 @@ export interface GlobalState {
   consumo_semana: number;
   ultima_act: string;
   usuario: string | null;
+  token: string | null;
+  setToken: (token: string | null) => void;
   tinaco_actual: number;
   pantalla: string;
   setPantalla: (p: string) => void;
@@ -62,6 +64,8 @@ export const useGlobalStore = create<GlobalState>()(
       consumo_semana: 0,
       ultima_act: '—',
       usuario: null,
+      token: null,
+      setToken: (token: string | null) => set({ token }),
       tinaco_actual: 0,
       pantalla: 'splash',
       historial_valvula: [],
@@ -89,8 +93,16 @@ export const useGlobalStore = create<GlobalState>()(
         try {
           const controller = new AbortController();
           const timeoutId = setTimeout(() => controller.abort(), API_TIMEOUT);
+          const headers: Record<string, string> = {};
+          const { token } = get();
+          if (!token) {
+            clearTimeout(timeoutId);
+            return false;
+          }
+          headers['Authorization'] = `Bearer ${token}`;
           const res = await fetch(`${API_BASE_URL}${endpoint}`, {
             method: 'POST',
+            headers,
             signal: controller.signal,
           });
           clearTimeout(timeoutId);
@@ -123,7 +135,15 @@ export const useGlobalStore = create<GlobalState>()(
         try {
           const controller = new AbortController();
           const timeoutId = setTimeout(() => controller.abort(), API_TIMEOUT);
+          const headers: Record<string, string> = {};
+          const { token } = get();
+          if (!token) {
+            clearTimeout(timeoutId);
+            return;
+          }
+          headers['Authorization'] = `Bearer ${token}`;
           const res = await fetch(`${API_BASE_URL}/nivel`, {
+            headers,
             signal: controller.signal,
           });
           clearTimeout(timeoutId);
@@ -164,7 +184,11 @@ export const useGlobalStore = create<GlobalState>()(
 
       fetchAlertas: async () => {
         try {
-          const res = await fetch(`${API_BASE_URL}/alertas`);
+          const headers: Record<string, string> = {};
+          const { token } = get();
+          if (!token) return;
+          headers['Authorization'] = `Bearer ${token}`;
+          const res = await fetch(`${API_BASE_URL}/alertas`, { headers });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const data = await res.json();
           const mapped = data.map((a: any) => ({
@@ -183,7 +207,11 @@ export const useGlobalStore = create<GlobalState>()(
 
       fetchHistorial: async () => {
         try {
-          const res = await fetch(`${API_BASE_URL}/mediciones/1`);
+          const headers: Record<string, string> = {};
+          const { token } = get();
+          if (!token) return;
+          headers['Authorization'] = `Bearer ${token}`;
+          const res = await fetch(`${API_BASE_URL}/mediciones/1`, { headers });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const data = await res.json();
           const mapped = data.map((h: any) => ({
@@ -199,7 +227,11 @@ export const useGlobalStore = create<GlobalState>()(
 
       fetchPrediccion: async () => {
         try {
-          const res = await fetch(`${API_BASE_URL}/prediccion/1`);
+          const headers: Record<string, string> = {};
+          const { token } = get();
+          if (!token) return;
+          headers['Authorization'] = `Bearer ${token}`;
+          const res = await fetch(`${API_BASE_URL}/prediccion/1`, { headers });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const data = await res.json();
           // Actualizar consumos basados en predicción si se desea, o solo loguear

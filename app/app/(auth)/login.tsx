@@ -10,16 +10,29 @@ declare const alert: (title: string, message: string) => void;
 export default function LoginScreen() {
   const [user, setUser] = useState('');
   const [pass, setPass] = useState('');
-  const { setUsuario, registrarAccion } = useGlobalStore();
+  const { setUsuario, setToken, registrarAccion } = useGlobalStore();
   const router = useRouter();
 
   const login = async () => {
-    if (user === 'aram1905' && pass === '1234') {
-      setUsuario(user);
-      registrarAccion('Inicio de Sesión', 'log-in');
-      router.replace('/prototipo');
-    } else {
-      alert('Error', 'Credenciales inválidas');
+    try {
+      const { API_BASE_URL } = require('../../constants');
+      const res = await fetch(`${API_BASE_URL}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nombre: user, pass }),
+      });
+      const data = await res.json();
+      
+      if (data.status === 'ok' && data.token) {
+        setToken(data.token);
+        setUsuario(data.usuario || user);
+        registrarAccion('Inicio de Sesión', 'log-in');
+        router.replace('/prototipo');
+      } else {
+        alert('Error', data.mensaje || 'Credenciales inválidas');
+      }
+    } catch (e) {
+      alert('Error', 'No se pudo conectar al servidor');
     }
   };
 
