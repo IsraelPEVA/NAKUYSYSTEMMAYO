@@ -30,9 +30,9 @@ Asegúrate de tener instalados los siguientes componentes en tu sistema:
 
 El backend incluye un script automático que instala la base de datos MySQL y crea las tablas necesarias.
 
-1. Abre una terminal y navega a la carpeta del backend:
+1. Abre una terminal y navega a la carpeta `backend`:
    ```bash
-   cd nakuy1.4/backend
+   cd backend
    ```
 2. Instala las dependencias de Python necesarias:
    ```bash
@@ -51,7 +51,7 @@ El backend incluye un script automático que instala la base de datos MySQL y cr
 
 El sistema de IA requiere su propia terminal y corre localmente en el puerto `8081`.
 
-1. En la misma terminal o en una nueva (dentro de `nakuy1.4/backend`), ejecuta:
+1. En la misma terminal o en una nueva (dentro de `backend`), ejecuta:
    ```bash
    python ia_service.py
    ```
@@ -63,7 +63,7 @@ El sistema de IA requiere su propia terminal y corre localmente en el puerto `80
 
 ## 4. ⚙️ Ejecutar la API Principal (Rust)
 
-1. Abre una nueva terminal en `nakuy1.4/backend`.
+1. Abre una nueva terminal en la carpeta `backend`.
 2. Compila y ejecuta el servidor de Rust:
    ```bash
    cargo run
@@ -87,7 +87,7 @@ Para que la aplicación móvil instalada en tu teléfono o emulador pueda comuni
    ```
    *(Si usas un emulador Android oficial, y los servidores están en tu misma PC, puedes usar `http://10.0.2.2:8080/api`)*
 3. **Inicia el servidor de desarrollo:**
-   - Abre una terminal nueva en `nakuy1.4/app`.
+   - Abre una terminal nueva en la carpeta `app`.
    - Instala los paquetes:
    ```bash
    npm install

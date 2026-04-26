@@ -1,5 +1,4 @@
-import React from 'react';
-import { View, Text, Pressable, ScrollView, TouchableOpacity } from 'react-native';
+import { View, Text, Pressable, ScrollView, TouchableOpacity, Image } from 'react-native';
 import { useGlobalStore } from '../../store/useGlobalStore';
 import { PremiumGauge } from '../../components/PremiumGauge';
 import { GlassCard } from '../../components/GlassCard';
@@ -13,9 +12,17 @@ export default function TabsHome() {
   return (
     <ScrollView className="flex-1 bg-fondo p-4">
       <View className="flex-row justify-between items-center mb-6 mt-4">
-        <View>
-          <Text className="text-gray-400 text-sm">Bienvenido,</Text>
-          <Text className="text-white text-2xl font-bold">{usuario || 'Nakuy User'}</Text>
+        <View className="flex-row items-center">
+          <Image 
+            source={require('../../assets/logo.png')} 
+            style={{ width: 45, height: 45, marginRight: 12 }}
+            resizeMode="contain"
+            className="rounded-lg"
+          />
+          <View>
+            <Text className="text-gray-400 text-sm">Bienvenido,</Text>
+            <Text className="text-white text-2xl font-bold">{usuario || 'Nakuy User'}</Text>
+          </View>
         </View>
         <View className="flex-row items-center gap-3">
           <View className={`px-3 py-1 rounded-full ${conectado ? 'bg-verde/20' : 'bg-rojo/20'}`}>

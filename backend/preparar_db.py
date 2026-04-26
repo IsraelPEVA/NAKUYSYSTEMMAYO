@@ -95,13 +95,15 @@ sql_commands = [
 
 def main():
     try:
-        # 1. Crear la base de datos si no existe
+        # 1. Crear la base de datos si no existe (y borrar si ya existía para vaciar datos)
         conn = mysql.connector.connect(**DB_CONFIG)
         cursor = conn.cursor()
-        cursor.execute(f"CREATE DATABASE IF NOT EXISTS {DB_NAME}")
+        print(f"[INFO] Vaciando base de datos '{DB_NAME}'...")
+        cursor.execute(f"DROP DATABASE IF EXISTS {DB_NAME}")
+        cursor.execute(f"CREATE DATABASE {DB_NAME}")
         cursor.close()
         conn.close()
-        print(f"[OK] Base de datos '{DB_NAME}' asegurada.")
+        print(f"[OK] Base de datos '{DB_NAME}' recreada y vacía.")
 
         # 2. Crear las tablas
         DB_CONFIG["database"] = DB_NAME

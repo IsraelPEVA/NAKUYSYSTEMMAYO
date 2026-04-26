@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text, TouchableOpacity, Image } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useGlobalStore } from '../../store/useGlobalStore';
 import { useEffect } from 'react';
@@ -8,6 +8,13 @@ export default function SplashScreen() {
 
   return (
     <View className="flex-1 bg-[#0d0d0d] justify-center items-center">
+      <View className="mb-6">
+        <Image 
+          source={require('../../assets/logo.png')} 
+          style={{ width: 150, height: 150 }}
+          resizeMode="contain"
+        />
+      </View>
       <Text className="text-4xl font-bold text-[#00e5ff] mb-4">NakuySystem</Text>
       <Text className="text-xl text-white mb-12">Sistema inteligente de monitoreo de agua</Text>
       

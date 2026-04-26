@@ -1,4 +1,4 @@
-import { View, Text, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, ScrollView, Image } from 'react-native';
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
 import { useGlobalStore } from '../../store/useGlobalStore';
@@ -10,7 +10,7 @@ export default function RegistroScreen() {
   const [pass, setPass] = useState('');
   const [confirmPass, setConfirmPass] = useState('');
   const [error, setError] = useState('');
-  
+
   const { setUsuario, pushNotif } = useGlobalStore();
   const router = useRouter();
 
@@ -36,7 +36,7 @@ export default function RegistroScreen() {
         body: JSON.stringify({ nombre: user, pass }),
       });
       const data = await res.json();
-      
+
       if (data.status === 'ok') {
         pushNotif("Bienvenido", `Cuenta creada para ${user}. Inicia sesión ahora.`, "info");
         router.replace('/login');
@@ -49,12 +49,12 @@ export default function RegistroScreen() {
   };
 
   return (
-    <KeyboardAvoidingView 
+    <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       className="flex-1 bg-fondo"
     >
       <ScrollView contentContainerStyle={{ flexGrow: 1 }} className="p-8">
-        <TouchableOpacity 
+        <TouchableOpacity
           onPress={() => router.back()}
           className="mt-8 mb-4 w-10 h-10 items-center justify-center bg-white/5 rounded-full"
         >
@@ -62,8 +62,13 @@ export default function RegistroScreen() {
         </TouchableOpacity>
 
         <View className="items-center mb-8">
-          <View className="bg-verde/20 p-5 rounded-full mb-4">
-            <Ionicons name="person-add" size={40} color="#10b981" />
+          <View className="mb-4">
+            <Image 
+              source={require('../../assets/logo.png')} 
+              style={{ width: 80, height: 80 }}
+              className="rounded-2xl"
+              resizeMode="contain"
+            />
           </View>
           <Text className="text-white text-3xl font-bold">Crear Cuenta</Text>
           <Text className="text-gray-400">Únete al sistema Nakuy</Text>
@@ -119,15 +124,15 @@ export default function RegistroScreen() {
             <Text className="text-rojo text-center mb-4 font-medium">{error}</Text>
           ) : null}
 
-          <TouchableOpacity 
-            className="bg-verde p-4 rounded-xl shadow-lg shadow-verde/30" 
+          <TouchableOpacity
+            className="bg-verde p-4 rounded-xl shadow-lg shadow-verde/30"
             onPress={handleRegistro}
           >
             <Text className="text-black font-bold text-center text-lg">Registrarme</Text>
           </TouchableOpacity>
         </GlassCard>
 
-        <TouchableOpacity 
+        <TouchableOpacity
           onPress={() => router.push('/login')}
           className="mt-8 items-center"
         >

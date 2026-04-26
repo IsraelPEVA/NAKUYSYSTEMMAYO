@@ -9,8 +9,13 @@ export default function BienvenidaScreen() {
   return (
     <View className="flex-1 bg-fondo p-8 justify-center">
       <View className="items-center mb-12">
-        <View className="bg-primary/20 p-6 rounded-full mb-4 shadow-xl shadow-primary/30">
-          <Ionicons name="water" size={80} color="#00e5ff" />
+        <View className="mb-4">
+          <Image 
+            source={require('../../assets/logo.png')} 
+            style={{ width: 120, height: 120 }}
+            className="rounded-3xl"
+            resizeMode="contain"
+          />
         </View>
         <Text className="text-white text-4xl font-black tracking-tight text-center">
           NakuySystem

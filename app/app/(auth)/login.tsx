@@ -1,4 +1,4 @@
-import { View, Text, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, Image } from 'react-native';
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
 import { useGlobalStore } from '../../store/useGlobalStore';
@@ -50,8 +50,13 @@ export default function LoginScreen() {
         </TouchableOpacity>
 
         <View className="items-center mb-12">
-          <View className="bg-primary/20 p-6 rounded-full mb-4">
-            <Ionicons name="water" size={60} color="#00e5ff" />
+          <View className="mb-4">
+            <Image 
+              source={require('../../assets/logo.png')} 
+              style={{ width: 100, height: 100 }}
+              className="rounded-2xl"
+              resizeMode="contain"
+            />
           </View>
           <Text className="text-white text-4xl font-bold">Nakuy</Text>
           <Text className="text-gray-400 text-lg">Smart Water System</Text>
